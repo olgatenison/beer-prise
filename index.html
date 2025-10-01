@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Beer Price – A4</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      :root {
+        --accent: #d9a20b;
+      }
+
+      .break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      footer {
+        position: fixed;
+        bottom: 8mm;
+        left: 14mm;
+        right: 14mm;
+        font-size: 11px;
+        color: #555;
+      }
+      footer .num::after {
+        content: counter(page) " / " counter(pages);
+      }
+
+      thead {
+        display: table-header-group;
+      }
+      tfoot {
+        display: table-footer-group;
+      }
+
+      @media print {
+        @page {
+          size: A4 landscape;
+          margin: 0mm 14mm 16mm 14mm;
+        }
+
+        html,
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+        .page {
+          box-shadow: none !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        /* фиксированная шапка + точный отступ */
+        header {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 28mm; /* фиксируем высоту шапки */
+          padding: 6mm 14mm 4mm 14mm !important;
+          background: #000;
+          color: #fff;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+        }
+        .after-header {
+          padding-top: 28mm;
+        } /* ровно как height у header */
+
+        /* КЛЮЧЕВОЕ: разрывы таблицы */
+        table {
+          break-inside: auto;
+          page-break-inside: auto;
+        }
+        tr {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        /* td не трогаем, иначе таблица «едет» целиком на следующую страницу */
+
+        /* чтобы заголовок секции не отрывался от таблицы */
+        h2,
+        .section-title,
+        .after-header > .h-[13px] {
+          break-after: avoid;
+        }
+
+        thead {
+          display: table-header-group;
+        }
+        tfoot {
+          display: table-footer-group;
+        }
+      }
+    </style>
+  </head>
+
+  <body
+    class="m-0 bg-neutral-100 text-neutral-900 font-[system-ui] leading-[1.45] text-[14px]"
+  >
+    <!-- toolbar -->
+    <div
+      class="no-print sticky top-0 z-10 bg-white border-b border-neutral-200 px-4 py-2 flex justify-end"
+    >
+      <button
+        onclick="window.print()"
+        class="px-3 py-2 rounded-md border border-neutral-900 bg-neutral-900 text-white hover:bg-black"
+      >
+        Save as PDF
+      </button>
+    </div>
+
+    <!-- страница A4 в предпросмотра -->
+    <div
+      class="page w-[297mm] min-h-[210mm] mx-auto my-3 bg-white shadow-[0_3px_14px_rgba(0,0,0,0.08)] box-border p-[18mm]"
+    >
+      <!-- шапка (для экрана может быть absolute — в печати переопределим) -->
+      <header
+        class="relative mb-[12mm] bg-black w-full -mt-[18mm] px-[10mm] text-white pt-[20mm]"
+      >
+        <div class="brand">
+          <small class="text-white font-light tracking-[1px]"
+            >craft-bear.ee</small
+          >
+          <h1
+            class="m-0 pb-6 text-[22px] tracking-[.5px] font-semibold text-yellow-400"
+          >
+            CRAFT BEAR
+          </h1>
+        </div>
+        <img
+          class="hero absolute -top-10 right-10 w-[38mm] h-[58mm] rounded-b-md object-cover"
+          src="img/bg-prise.jpg"
+          alt="Beer"
+        />
+      </header>
+
+      <div class="after-header">
+        <h2 class="uppercase tracking-[.08em] text-[13px] font-bold m-0">
+          Bottled Beer
+        </h2>
+        <div class="h-[13px] rounded bg-[var(--accent)] mb-2"></div>
+
+        <table id="tbl" class="w-full border-collapse avoid-break tabular-nums">
+          <colgroup>
+            <col class="w-[14mm]" />
+            <!-- ID -->
+            <col />
+            <!-- Name -->
+            <col class="w-[26mm]" />
+            <!-- Country -->
+            <col class="w-[42mm]" />
+            <!-- Brand -->
+            <col class="w-[14mm]" />
+            <!-- ABV -->
+            <col class="w-[17mm]" />
+            <!-- Vol -->
+            <col class="w-[26mm]" />
+            <!-- Bottles/case -->
+            <col class="w-[18mm]" />
+            <!-- Shelf -->
+            <col />
+            <!-- Price -->
+          </colgroup>
+
+          <thead>
+            <tr class="border-b border-neutral-300">
+              <th
+                class="text-left uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                ID
+              </th>
+              <th
+                class="text-left uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Name
+              </th>
+              <th
+                class="text-left uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Country
+              </th>
+              <th
+                class="text-left uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Brand
+              </th>
+              <th
+                class="text-right uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                ABV
+              </th>
+              <th
+                class="text-right uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Vol / L
+              </th>
+              <th
+                class="text-right uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Bottles / case
+              </th>
+              <th
+                class="text-right uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Shelf life
+              </th>
+              <th
+                class="text-right uppercase text-[11px] tracking-[.05em] font-semibold text-neutral-600 px-1 py-2"
+              >
+                Price
+              </th>
+            </tr>
+          </thead>
+
+          <tbody id="rows">
+            <!-- JS вставит строки -->
+          </tbody>
+        </table>
+      </div>
+
+      <footer>
+        <div class="flex justify-between">
+          <span>Price list – Craft Bear</span>
+          <span class="num"></span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Загрузка данных из опубликованной таблицы через CSV -->
+    <script>
+      // 1) Поставь сюда свою опубликованную ссылку в формате CSV:
+      // возьми pubhtml и замени на: pub?gid=0&single=true&output=csv
+      const CSV_URL =
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQRCA_bFzoHTLyjloKT1klMQe_GvTUqtYbK3mTTCZGEGnXP12OZA9KsTelvhnj49lLw4AUEpX5tjWO/pub?gid=0&single=true&output=csv";
+
+      // 2) Загружаем и парсим
+      fetch(CSV_URL)
+        .then((r) => r.text())
+        .then((csv) => {
+          const rows = parseCSV(csv); // массив объектов по заголовкам
+          const tbody = document.getElementById("rows");
+
+          // нормализуем ключи (заголовки) к нижнему регистру
+          const normKey = (s) => (s || "").toString().trim().toLowerCase();
+
+          tbody.innerHTML = rows
+            .map((x) => {
+              // читаем по твоим реальным заголовкам со скрина
+              const id = x[normKey("id")] ?? x[normKey("sku")] ?? "";
+              const name =
+                x[normKey("name")] ?? x[normKey("product name")] ?? "";
+              const country = x[normKey("country")] ?? "";
+              const brand = x[normKey("brand")] ?? x[normKey("brewery")] ?? "";
+              const abv =
+                x[normKey("abv")] ??
+                x[normKey("abv (%)")] ??
+                x[normKey("abv")] ??
+                "";
+              const vol =
+                x[normKey("pack size (l)")] ??
+                x[normKey("volume (l)")] ??
+                x[normKey("pack size / l")] ??
+                "";
+              const bottles =
+                x[normKey("bottle in the boxes")] ??
+                x[normKey("bottles / case")] ??
+                "";
+              const shelf =
+                x[normKey("shelf life/days")] ??
+                x[normKey("shelf life (days)")] ??
+                "";
+              const price =
+                x[normKey("Sale price")] ??
+                x[normKey("price / €")] ??
+                x[normKey("price")] ??
+                "";
+
+              return `
+          <tr class="border-b border-neutral-200">
+            <td class="px-1 py-2 text-left">${esc(id)}</td>
+            <td class="px-1 py-2 text-left"><b>${esc(name)}</b></td>
+            <td class="px-1 py-2 text-left">${esc(country)}</td>
+            <td class="px-1 py-2 text-left">${esc(brand)}</td>
+            <td class="px-1 py-2 text-right whitespace-nowrap">${fmtPct(
+              abv
+            )}</td>
+            <td class="px-1 py-2 text-right whitespace-nowrap">${fmtLiters(
+              vol
+            )}</td>
+            <td class="px-1 py-2 text-right">${esc(bottles)}</td>
+            <td class="px-1 py-2 text-right">${esc(shelf)}</td>
+            <td class="px-1 py-2 text-right font-bold whitespace-nowrap">${fmtPrice(
+              price
+            )}</td>
+          </tr>
+        `;
+            })
+            .join("");
+        });
+
+      // --- CSV парсер (поддержка кавычек/запятых внутри) ---
+      function parseCSV(text) {
+        const lines = text.replace(/\r\n/g, "\n").split("\n").filter(Boolean);
+        const headers = splitCSVLine(lines[0]).map((h) => h.trim());
+        const H = headers.map((h) => h.toLowerCase());
+        return lines.slice(1).map((line) => {
+          const cells = splitCSVLine(line);
+          const obj = {};
+          H.forEach((h, i) => (obj[h] = (cells[i] ?? "").trim()));
+          return obj;
+        });
+      }
+      function splitCSVLine(line) {
+        const out = [];
+        let cur = "";
+        let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i],
+            n = line[i + 1];
+          if (c === '"') {
+            if (q && n === '"') {
+              cur += '"';
+              i++;
+            } else {
+              q = !q;
+            }
+          } else if (c === "," && !q) {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += c;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      // --- форматтеры/экранирование ---
+      function esc(v) {
+        return (v ?? "")
+          .toString()
+          .replace(
+            /[&<>]/g,
+            (s) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[s])
+          );
+      }
+      function num(v) {
+        if (v == null || v === "") return NaN;
+        // убираем всё, что не цифра/знак/разделитель (%, €, пробелы и т.п.)
+        let s = String(v).replace(/[^\d.,\-]/g, "");
+        // если есть и запятая, и точка — считаем, что запятые были тысячными
+        // и оставляем только десятичную точку
+        if (s.includes(",") && s.includes(".")) {
+          s = s.replace(/,/g, ""); // 1,234.56 -> 1234.56
+        } else {
+          s = s.replace(",", "."); // 4,7 -> 4.7
+        }
+        return Number(s);
+      }
+      function fmtPct(v) {
+        const n = num(v);
+        return isNaN(n)
+          ? ""
+          : n.toLocaleString(undefined, { maximumFractionDigits: 1 }) +
+              "\u00A0%";
+      }
+      function fmtLiters(v) {
+        const n = num(v);
+        return isNaN(n)
+          ? ""
+          : n.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+              "\u00A0L";
+      }
+      function fmtPrice(v) {
+        const n = num(v);
+        return isNaN(n)
+          ? ""
+          : n.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + "\u00A0€";
+      }
+    </script>
+  </body>
+</html>
